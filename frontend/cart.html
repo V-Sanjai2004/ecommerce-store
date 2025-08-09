@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Your Cart</title>
+  <link rel="stylesheet" href="cart.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <nav>
+    <h1>🛒 Your Cart</h1>
+    <a href="index.html" class="home-link">🏠 Back to Store</a>
+  </nav>
+
+  <main>
+    <section id="cart-items" class="cart-container"></section>
+    <div class="total-section">
+      <h3>Total: ₹<span id="total-price">0</span></h3>
+      <button onclick="clearCart()">🗑️ Clear Cart</button>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 My Store. All rights reserved.</p>
+  </footer>
+
+  <script>
+    const cart = JSON.parse(localStorage.getItem('cart')) || [];
+    const container = document.getElementById('cart-items');
+    const totalPriceElem = document.getElementById('total-price');
+
+    function renderCart() {
+      container.innerHTML = "";
+      let total = 0;
+      cart.forEach((item, index) => {
+        total += item.price;
+        container.innerHTML += `
+          <div class="cart-item">
+            <h2>${item.name}</h2>
+            <p>${item.description}</p>
+            <p>₹${item.price}</p>
+            <button onclick="removeItem(${index})">❌ Remove</button>
+          </div>
+        `;
+      });
+      totalPriceElem.textContent = total;
+    }
+
+    function removeItem(index) {
+      cart.splice(index, 1);
+      localStorage.setItem('cart', JSON.stringify(cart));
+      renderCart();
+    }
+
+    function clearCart() {
+  localStorage.removeItem('cart');
+  location.reload(); // Reload the page to re-run renderCart with empty cart
+}
+
+
+    renderCart();
+  </script>
+</body>
+</html>

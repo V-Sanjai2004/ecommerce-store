@@ -1,0 +1,129 @@
+<!-- frontend/view-orders.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>All Orders</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(to right, #e0eafc, #cfdef3);
+      color: #333;
+    }
+
+    header {
+      background-color: #0077b6;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .orders-container {
+      max-width: 800px;
+      margin: 30px auto;
+      padding: 10px;
+    }
+
+    .order-card {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      padding: 20px;
+      margin-bottom: 20px;
+      transition: transform 0.2s ease-in-out;
+    }
+
+    .order-card:hover {
+      transform: scale(1.01);
+    }
+
+    .order-card h3 {
+      margin-bottom: 10px;
+      color: #023e8a;
+    }
+
+    .order-card ul {
+      padding-left: 20px;
+    }
+
+    .order-card li {
+      margin-bottom: 5px;
+    }
+
+    .back-btn {
+      display: inline-block;
+      margin: 20px auto;
+      text-align: center;
+    }
+
+    .back-btn a {
+      text-decoration: none;
+      background-color: #0096c7;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 5px;
+    }
+
+    .back-btn a:hover {
+      background-color: #0077b6;
+    }
+  </style>
+</head>
+<body>
+  <div id="navbar-container"></div>
+  <script>
+    fetch("navbar.html")
+      .then(res => res.text())
+      .then(data => {
+        document.getElementById("navbar-container").innerHTML = data;
+      });
+  </script>
+  <header>🧾 All Orders</header>
+
+  <div class="orders-container" id="orders">
+    <p>Loading orders...</p>
+  </div>
+
+  <div class="back-btn">
+    <a href="index.html">← Back to Home</a>
+  </div>
+
+  <script>
+    async function fetchOrders() {
+      try {
+        const res = await fetch('http://localhost:5000/api/orders');
+        const orders = await res.json();
+        const container = document.getElementById('orders');
+
+        if (!orders.length) {
+          container.innerHTML = "<p>No orders found.</p>";
+          return;
+        }
+
+        container.innerHTML = orders.map(order => `
+          <div class="order-card">
+            <h3>Order ID: ${order._id}</h3>
+            <p><strong>User ID:</strong> ${order.userId}</p>
+            <p><strong>Total Amount:</strong> ₹${order.totalAmount || 'N/A'}</p>
+            <p><strong>Products:</strong></p>
+            <ul>
+              ${order.products.map(p => `
+                <li><strong>Product ID:</strong> ${p.productId?._id || p.productId} – Qty: ${p.quantity}</li>
+              `).join('')}
+            </ul>
+          </div>
+        `).join('');
+      } catch (error) {
+        document.getElementById('orders').innerHTML = "<p>Error loading orders.</p>";
+      }
+    }
+
+    fetchOrders();
+  </script>
+</body>
+</html>
